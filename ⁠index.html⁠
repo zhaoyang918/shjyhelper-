@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>配载助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            padding-bottom: 30px;
+        }
+        .header {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* 类型选择 */
+        .type-section {
+            background: white;
+            margin: 15px;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .type-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .type-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .type-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            background: white;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .type-btn.active {
+            border-color: #1890ff;
+            background: #e6f7ff;
+        }
+        .type-btn .icon {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .type-btn .text {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* 表单区域 */
+        .form-section {
+            background: white;
+            margin: 15px;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid #1890ff;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #fafafa;
+            -webkit-appearance: none;
+        }
+        input:focus, select:focus {
+            border-color: #1890ff;
+            background: white;
+            outline: none;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .row .form-group {
+            flex: 1;
+        }
+
+        /* 快速输入按钮 */
+        .quick-inputs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .quick-btn {
+            padding: 6px 12px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+        }
+        .quick-btn:active {
+            background: #d9d9d9;
+        }
+
+        /* 生成按钮 */
+        .generate-btn {
+            margin: 20px 15px;
+            padding: 16px;
+            background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            width: calc(100% - 30px);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(82, 196, 26, 0.3);
+        }
+        .generate-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 结果区域 */
+        .result-section {
+            margin: 15px;
+            display: none;
+        }
+        .result-box {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .result-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #52c41a;
+        }
+        .result-content {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #333;
+            word-break: break-all;
+        }
+        .copy-btn {
+            margin-top: 12px;
+            padding: 12px;
+            background: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            width: 100%;
+            cursor: pointer;
+        }
+        .copy-btn:active {
+            background: #096dd9;
+        }
+
+        /* 提示 */
+        .tips {
+            margin: 15px;
+            padding: 12px 15px;
+            background: #fff7e6;
+            border: 1px solid #ffd591;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #d46b08;
+        }
+
+        /* 隐藏 */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📦 配载助手</h1>
+        <p>贵州顺宏佳宇国际物流</p>
+    </div>
+
+    <!-- 配送方式 -->
+    <div class="type-section">
+        <div class="type-title">选择配送方式</div>
+        <div class="type-buttons">
+            <div class="type-btn active" onclick="selectType('door')">
+                <div class="icon">🚚</div>
+                <div class="text">送货上门</div>
+            </div>
+            <div class="type-btn" onclick="selectType('pickup')">
+                <div class="icon">✈️</div>
+                <div class="text">机场自提</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 货物信息 -->
+    <div class="form-section">
+        <div class="section-title">货物信息</div>
+        <div class="form-group">
+            <label>发货日期</label>
+            <input type="date" id="shipDate">
+        </div>
+        <div class="form-group">
+            <label>目的地</label>
+            <input type="text" id="destination" placeholder="如：南京">
+            <div class="quick-inputs">
+                <button class="quick-btn" onclick="quickFill('destination','南京')">南京</button>
+                <button class="quick-btn" onclick="quickFill('destination','西安')">西安</button>
+                <button class="quick-btn" onclick="quickFill('destination','北京')">北京</button>
+                <button class="quick-btn" onclick="quickFill('destination','上海')">上海</button>
+                <button class="quick-btn" onclick="quickFill('destination','沈阳')">沈阳</button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>件数</label>
+                <input type="number" id="pieces" placeholder="7">
+            </div>
+            <div class="form-group">
+                <label>重量(kg)</label>
+                <input type="number" id="weight" placeholder="60">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>货物品类</label>
+            <input type="text" id="cargoType" placeholder="如：航材">
+            <div class="quick-inputs">
+                <button class="quick-btn" onclick="quickFill('cargoType','航材')">航材</button>
+                <button class="quick-btn" onclick="quickFill('cargoType','叶片')">叶片</button>
+                <button class="quick-btn" onclick="quickFill('cargoType','轴承')">轴承</button>
+                <button class="quick-btn" onclick="quickFill('cargoType','燃油泵')">燃油泵</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>订单号</label>
+            <input type="text" id="orderNo" placeholder="如：SH2026040076">
+        </div>
+    </div>
+
+    <!-- 航班信息 -->
+    <div class="form-section">
+        <div class="section-title">航班信息</div>
+        <div class="form-group">
+            <label>航班日期</label>
+            <input type="date" id="flightDate">
+        </div>
+        <div class="form-group">
+            <label>航班号</label>
+            <input type="text" id="flightNo" placeholder="如：AQ1375">
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>起飞时间</label>
+                <input type="time" id="departureTime">
+            </div>
+            <div class="form-group">
+                <label>到达时间</label>
+                <input type="time" id="arrivalTime">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>到达机场</label>
+            <input type="text" id="arrivalAirport" placeholder="如：南京禄口机场">
+        </div>
+    </div>
+
+    <!-- 机场自提信息 -->
+    <div class="form-section hidden" id="pickupSection">
+        <div class="section-title">机场自提信息</div>
+        <div class="form-group">
+            <label>机场提货单号</label>
+            <input type="text" id="pickupNo" placeholder="如：324-73248604">
+        </div>
+        <div class="form-group">
+            <label>机场提货电话</label>
+            <input type="text" id="pickupPhone" placeholder="如：029-88798867">
+        </div>
+        <div class="form-group">
+            <label>收货人姓名</label>
+            <input type="text" id="receiverName" placeholder="如：张磊">
+        </div>
+        <div class="form-group">
+            <label>收货人电话</label>
+            <input type="tel" id="receiverPhone" placeholder="如：18591933419">
+        </div>
+    </div>
+
+    <div class="tips">
+        💡 提示：填写完成后点击生成，然后复制发送给客户
+    </div>
+
+    <button class="generate-btn" onclick="generate()">生成配载信息</button>
+
+    <!-- 结果 -->
+    <div class="result-section" id="resultSection">
+        <div class="result-box">
+            <div class="result-header">
+                <span class="result-title">📱 配载信息已生成</span>
+            </div>
+            <div class="result-content" id="resultContent"></div>
+            <button class="copy-btn" onclick="copyToClipboard()">复制并发送给客户</button>
+        </div>
+    </div>
+
+    <script>
+        let currentType = 'door';
+
+        // 设置今天为默认日期
+        document.getElementById('shipDate').valueAsDate = new Date();
+        document.getElementById('flightDate').valueAsDate = new Date();
+
+        function selectType(type) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            if (type === 'pickup') {
+                document.getElementById('pickupSection').classList.remove('hidden');
+            } else {
+                document.getElementById('pickupSection').classList.add('hidden');
+            }
+        }
+
+        function quickFill(id, value) {
+            document.getElementById(id).value = value;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return `${date.getMonth() + 1}月${date.getDate()}日`;
+        }
+
+        function generate() {
+            const shipDate = formatDate(document.getElementById('shipDate').value);
+            const destination = document.getElementById('destination').value;
+            const pieces = document.getElementById('pieces').value;
+            const weight = document.getElementById('weight').value;
+            const cargoType = document.getElementById('cargoType').value;
+            const orderNo = document.getElementById('orderNo').value;
+            const flightDate = formatDate(document.getElementById('flightDate').value);
+            const flightNo = document.getElementById('flightNo').value;
+            const departureTime = document.getElementById('departureTime').value;
+            const arrivalTime = document.getElementById('arrivalTime').value;
+            const arrivalAirport = document.getElementById('arrivalAirport').value;
+
+            if (!destination || !pieces || !weight || !flightNo) {
+                alert('请填写完整信息！');
+                return;
+            }
+
+            let message = '';
+
+            if (currentType === 'door') {
+                message = `您好!${shipDate}发往 ${destination} ${pieces}件${weight}公斤${cargoType}，订单号：${orderNo}，已配${flightDate}${flightNo}航班  预计${departureTime}起飞  预计${arrivalTime}到达${arrivalAirport}  
+
+感谢使用贵州顺宏佳宇国际物流
+货物咨询电话：17784958484`;
+            } else {
+                const pickupNo = document.getElementById('pickupNo').value;
+                const pickupPhone = document.getElementById('pickupPhone').value;
+                const receiverName = document.getElementById('receiverName').value;
+                const receiverPhone = document.getElementById('receiverPhone').value;
+
+                message = `您好!${shipDate}发往${destination}${pieces}件${weight}公斤${cargoType}，订单号：${orderNo}，预配${flightDate}${flightNo}航班  预计${departureTime}起飞  预计${arrivalTime}到达${arrivalAirport}
+
+机场提货单号：${pickupNo}
+机场提货电话：${pickupPhone}
+
+航班落地2小时后请携带单位介绍信及本人身份证取货（三天内不产生仓储费，实际提货时间及仓储费用以目的站机场通知为准），如有疑问请与我公司联系。
+
+感谢使用贵州顺宏佳宇国际物流
+货物查询电话：17784958484
+
+备注：收货人信息（${receiverName} ${receiverPhone}）`;
+            }
+
+            document.getElementById('resultContent').textContent = message;
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyToClipboard() {
+            const content = document.getElementById('resultContent').textContent;
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(content).then(() => {
+                    showCopySuccess();
+                });
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = content;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showCopySuccess();
+            }
+        }
+
+        function showCopySuccess() {
+            const btn = document.querySelector('.copy-btn');
+            const originalText = btn.textContent;
+            btn.textContent = '✅ 已复制！去企业微信粘贴发送';
+            btn.style.background = '#52c41a';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '#1890ff';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
